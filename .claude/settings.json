@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(node orchestrator/cli.ts approve:*)",
+      "Bash(node orchestrator/cli.ts run:*)",
+      "Bash(npm run qa:*)",
+      "Bash(npx playwright test:*)",
+      "Bash(npx.cmd playwright test:*)",
+      "Bash(npm run test:api:*)",
+      "Bash(npm.cmd run test:api:*)",
+      "PowerShell(node orchestrator/cli.ts approve:*)",
+      "PowerShell(node orchestrator/cli.ts run:*)",
+      "PowerShell(npm run qa:*)",
+      "PowerShell(npx playwright test:*)",
+      "PowerShell(npx.cmd playwright test:*)",
+      "PowerShell(npm run test:api:*)",
+      "PowerShell(npm.cmd run test:api:*)"
+    ],
+    "deny": [
+      "Edit(/reports/workflows/**)"
+    ]
+  }
+}

@@ -9,25 +9,29 @@ description: Implement and execute approved Playwright UI
 
 ## Workflow
 
-1. Verify that the current test plan has explicit human approval.
-   If approval is missing, unclear, or no longer valid,
-   stop immediately and request approval.
-   Do not inspect additional project files, modify files,
-   or execute tests before this gate is satisfied.
+Run commands as `node orchestrator/cli.ts <command>`.
+Approvals are run by the human in their own terminal, never by you.
+
+1. Run `status <id>`. Unless it lists a valid `testPlan` approval,
+   stop immediately and request approval. Do not inspect additional
+   project files, modify files, or execute tests before this gate
+   is satisfied.
 2. Review existing tests, helpers, fixtures, and configurations.
 3. Identify reusable components and coverage gaps.
-4. Present proposed implementation changes.
-5. Wait for explicit human approval before modifying files.
+4. Save the proposed changes under `test-plans/` and run
+   `submit <id> proposal <file>`.
+5. Wait until `status` shows `IMPLEMENTING` before modifying files.
 6. Implement maintainable tests with meaningful assertions.
-7. Request human approval before test execution.
-8. Execute the approved tests using the appropriate configuration.
-9. Report actual results and available evidence.
+7. Run `submit <id> execution <ui|api> [targets]` and request
+   execution approval. One workflow run covers one suite.
+8. Run `run <id>`. Do not call Playwright directly.
+9. Report the recorded results and available evidence.
 
 ## UI Testing
 
 - Test directory: `tests/`.
 - Configuration: `playwright.config.ts`.
-- Execution: `npx.cmd playwright test`.
+- Execution: `submit <id> execution ui tests/<feature>`.
 - Reuse existing test data and helpers.
 - Prefer resilient locators and web-first assertions.
 
@@ -35,7 +39,7 @@ description: Implement and execute approved Playwright UI
 
 - Test directory: `api-tests/`.
 - Configuration: `playwright.api.config.ts`.
-- Execution: `npm.cmd run test:api`.
+- Execution: `submit <id> execution api api-tests/<feature>`.
 - Reuse existing API clients and fixtures.
 - Preserve environment safety checks and session cleanup.
 - Keep API results separate from UI reports.

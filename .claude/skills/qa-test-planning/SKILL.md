@@ -15,7 +15,11 @@ description: Analyze software requirements, identify risks,
 5. Design positive, negative, and boundary scenarios.
 6. Define expected results based on confirmed requirements.
 7. Prioritize scenarios based on risk.
-8. Present the test plan for human approval.
+8. Save the plan under `test-plans/`, then run
+   `node orchestrator/cli.ts init` (new workflow only) and
+   `node orchestrator/cli.ts submit <id> plan <file>`.
+9. Present the plan and ask the human to run
+   `node orchestrator/cli.ts approve <id>` in their own terminal.
 
 ## Requirements and Test Oracles
 

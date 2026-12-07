@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test:api": "playwright test -c playwright.api.config.ts"
+    "test:api": "playwright test -c playwright.api.config.ts",
+    "test:orchestrator": "node --test orchestrator/*.test.ts",
+    "qa": "node orchestrator/cli.ts"
   },
   "keywords": [],
   "author": "",

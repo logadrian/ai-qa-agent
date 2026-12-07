@@ -48,6 +48,49 @@ decision-making authority.
 - Explain proposed changes and their purpose.
 - Stop and request clarification when requirements are ambiguous.
 
+## Workflow Orchestrator
+
+All planning, implementation and execution work goes through
+`node orchestrator/cli.ts` (run it without arguments for usage).
+It records state under `reports/workflows/<id>/`.
+
+1. `init`, then `qa-test-planning`: `submit <id> plan <file>`.
+2. `qa-test-automation`: `submit <id> proposal <file>`, implement
+   after approval, then `submit <id> execution <ui|api> [targets]`.
+3. `run <id>` after execution approval.
+4. `qa-failure-analysis`: `submit <id> report <file>`.
+
+- Never run `approve`, and never emulate a terminal to do so. Ask
+  the human to run it in their own terminal, then check `status`.
+- Never edit `reports/workflows/` or run `playwright test` directly
+  (`--list` is not an exception).
+- Never change `orchestrator/` or `.claude/` to get past a gate.
+- A rerun needs `rerun <id>` and a fresh execution approval.
+  Never retry automatically.
+- Report only results the orchestrator recorded. State when they
+  are unavailable.
+
+### Limitations
+
+These are local guardrails, not a security boundary. Anything with
+shell or file access under the same user can bypass them.
+
+- State, approvals and results are unsigned files. Forged but
+  well-formed data is accepted. The approver name is self-declared.
+- The interactive terminal check can be satisfied by an emulated
+  terminal.
+- Playwright (including MCP) can be used outside the orchestrator,
+  as can `npm run test:api` and CI.
+- File edits before implementation approval are not prevented.
+- The manifest covers `tests/`, `api-tests/`, the Playwright configs,
+  `package.json`, the lockfile and a root `tsconfig.json`. It does
+  not cover `node_modules`, `orchestrator/` or `.claude/`.
+- Target and import checks are static text scans. URLs built at
+  runtime, redirects and clicked links are not detected.
+- Reports are not checked against recorded results; the reviewer
+  must compare them.
+- An interrupted run stays in `EXECUTING`; start a new workflow.
+
 ## Safety and Scope
 
 - Test only explicitly authorized applications and environments.

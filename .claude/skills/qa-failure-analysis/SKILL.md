@@ -9,14 +9,18 @@ description: Analyze UI and API test results, investigate
 
 ## Workflow
 
-1. Review the available test execution results.
+1. Review the results recorded by `node orchestrator/cli.ts status <id>`
+   and `reports/workflows/<id>/run-<n>/`. If counts are unavailable,
+   say so; never infer them from the exit code.
 2. Identify failed, skipped, and incomplete tests.
 3. Inspect relevant and authorized evidence.
 4. Distinguish observed facts from assumptions.
 5. Identify potential root causes.
 6. Classify failures based on available evidence.
 7. Recommend the next investigation or corrective action.
-8. Present findings for human review.
+8. Save the report under `reports/`, run
+   `node orchestrator/cli.ts submit <id> report <file>`, and present
+   findings for human review. The human approves or rejects it.
 
 ## Failure Classification
 
@@ -34,7 +38,8 @@ description: Analyze UI and API test results, investigate
 - Use sanitized evidence for API failure analysis.
 - Never expose credentials, tokens, or sensitive response data.
 - Never bypass existing safety controls.
-- Request explicit human approval before rerunning tests.
+- Request explicit human approval before rerunning tests: use
+  `rerun <id>`, then wait for a fresh execution approval.
 - Do not create or modify automated tests.
 
 ## Output Format
