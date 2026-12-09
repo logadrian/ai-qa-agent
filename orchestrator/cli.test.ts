@@ -124,6 +124,70 @@ test('does not run without all approvals', () =>
     assert.equal(calls.length, 0);
   }));
 
+test('returns from execution approval to a fresh implementation approval', () =>
+  withProject(async (project, id) => {
+    const { cli, write, calls } = project;
+    await approveThroughExecution(project, id);
+    const plan = stateOf(project, id).approvals.testPlan;
+
+    write('test-plans/proposal.md', 'Corrected proposal');
+    await cli('submit', id, 'proposal', 'test-plans/proposal.md');
+    let workflow = stateOf(project, id);
+    assert.equal(workflow.workflowId, id);
+    assert.equal(workflow.currentState, 'AWAITING_IMPLEMENTATION_APPROVAL');
+    assert.deepEqual(workflow.approvals.testPlan, plan);
+    assert.equal(workflow.approvals.implementation, null);
+    assert.equal(workflow.approvals.execution, null);
+    assert.equal(workflow.artifacts.executionManifest, null);
+    await assert.rejects(cli('run', id));
+
+    await cli('approve', id);
+    await assert.rejects(cli('run', id));
+    await cli('submit', id, 'execution', 'api');
+    await assert.rejects(cli('run', id), /Valid execution approval required/);
+    await cli('approve', id);
+    await cli('run', id);
+    workflow = stateOf(project, id);
+    assert.equal(workflow.currentState, 'ANALYZING');
+    assert.equal(calls.length, 1);
+  }));
+
+test('does not keep the return path when the plan approval is invalidated', () =>
+  withProject(async (project, id) => {
+    const { cli, write } = project;
+    await approveThroughExecution(project, id);
+    write('test-plans/plan.md', 'Changed plan');
+    await assert.rejects(
+      cli('submit', id, 'proposal', 'test-plans/proposal.md'),
+      /Valid test plan approval required/
+    );
+    const workflow = stateOf(project, id);
+    assert.equal(workflow.currentState, 'PLANNING');
+    assert.deepEqual(Object.values(workflow.approvals), [null, null, null]);
+    assert.equal(workflow.artifacts.executionManifest, null);
+  }));
+
+test('refuses a new proposal after a run and in terminal states', () =>
+  withProject(async (project, id) => {
+    const { cli, write } = project;
+    await approveThroughExecution(project, id);
+    await cli('run', id);
+    await assert.rejects(
+      cli('submit', id, 'proposal', 'test-plans/proposal.md'),
+      /Cannot submit a proposal in state ANALYZING/
+    );
+    assert.equal(stateOf(project, id).currentState, 'ANALYZING');
+
+    write('reports/report.md', 'Report');
+    await cli('submit', id, 'report', 'reports/report.md');
+    await cli('approve', id);
+    await assert.rejects(
+      cli('submit', id, 'proposal', 'test-plans/proposal.md'),
+      /Cannot submit a proposal in state COMPLETED/
+    );
+    assert.equal(stateOf(project, id).currentState, 'COMPLETED');
+  }));
+
 test('records no approval when the human does not confirm', () =>
   withProject(async (project, id) => {
     await project.cli('submit', id, 'plan', 'test-plans/plan.md');

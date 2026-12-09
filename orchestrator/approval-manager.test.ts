@@ -86,10 +86,12 @@ test('invalidates dependent approvals when plan changes', () => {
       workflow.workflowId, 'EXECUTION', artifact, 'Human QA'
     );
 
+    workflow.artifacts.executionManifest = artifact;
     workflow.currentState = 'AWAITING_EXECUTION_APPROVAL';
 
     invalidateApprovals(workflow, 'TEST_PLAN');
 
+    assert.equal(workflow.artifacts.executionManifest, null);
     assert.equal(workflow.approvals.testPlan, null);
     assert.equal(workflow.approvals.implementation, null);
     assert.equal(workflow.approvals.execution, null);

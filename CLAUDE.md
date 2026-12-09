@@ -39,6 +39,16 @@ decision-making authority.
 - Do not classify a failure as an application defect without evidence.
 - Prioritize meaningful assertions over test quantity.
 - Never weaken assertions simply to make a failing test pass.
+- Prefer simple, readable and maintainable solutions. Reuse
+  existing components and avoid unnecessary complexity.
+- Preserve the project's architecture, file organization,
+  naming conventions and coding style.
+- Keep changes minimal and within the approved scope.
+  Justify and obtain approval for new files, dependencies
+  or structural changes.
+- Review the final diff for duplicated logic, dead code,
+  unnecessary changes and inconsistencies without
+  compromising correctness, safety or test coverage.
 
 ## Human Oversight
 
@@ -59,6 +69,12 @@ It records state under `reports/workflows/<id>/`.
    after approval, then `submit <id> execution <ui|api> [targets]`.
 3. `run <id>` after execution approval.
 4. `qa-failure-analysis`: `submit <id> report <file>`.
+
+- To change approved code before a run, update the proposal and
+  `submit <id> proposal <file>` (also from
+  `AWAITING_EXECUTION_APPROVAL`). It keeps a valid plan approval and
+  requires fresh implementation and execution approvals. It is
+  refused after a run and in terminal states.
 
 - Never run `approve`, and never emulate a terminal to do so. Ask
   the human to run it in their own terminal, then check `status`.

@@ -191,6 +191,19 @@ function submit(root: string, workflow: WorkflowData, args: string[]): void {
     if (!workflow.approvals.testPlan) {
       throw new Error('Valid test plan approval required');
     }
+    // Also the return path from AWAITING_EXECUTION_APPROVAL; never after a run.
+    if (
+      ![
+        'IMPLEMENTATION_PROPOSAL',
+        'AWAITING_IMPLEMENTATION_APPROVAL',
+        'IMPLEMENTING',
+        'AWAITING_EXECUTION_APPROVAL',
+      ].includes(workflow.currentState)
+    ) {
+      throw new Error(
+        `Cannot submit a proposal in state ${workflow.currentState}`
+      );
+    }
     invalidateApprovals(workflow, 'IMPLEMENTATION');
     advance(workflow, 'IMPLEMENTATION_PROPOSAL_READY');
     artifacts.implementationProposal = proposal;

@@ -96,12 +96,14 @@ export function invalidateApprovals(
     approvals.testPlan = null;
     approvals.implementation = null;
     approvals.execution = null;
+    workflow.artifacts.executionManifest = null;
     rollBackTo('PLANNING');
   }
 
   if (changedArtifact === 'IMPLEMENTATION') {
     approvals.implementation = null;
     approvals.execution = null;
+    workflow.artifacts.executionManifest = null;
     rollBackTo('IMPLEMENTATION_PROPOSAL');
   }
 
